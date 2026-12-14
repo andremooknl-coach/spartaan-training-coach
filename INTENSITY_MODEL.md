@@ -10,7 +10,7 @@ Voorbeeld: 3 series van 6×40/20, 3 min serieherstel → werk 40, herstel 20, He
 RPE advies inspanning, RPE advies herstel, Intensiteit controle en Intensiteit toelichting zijn redactionele velden en worden niet via de publieke API aangeboden. Geen automatische overname uit de bibliotheek. Geen automatische vertaling van FTP naar RPE. Over-unders bestaan uit verschillende inspanningsfasen, niet uit inspanning en herstel; voorlopig volg de sessietekst. Exacte reeksen zijn alleen toegestaan als de opgegeven blokduur toereikend is.
 
 ## Testen
-Download de branch als ZIP, pak uit en open index.html. Laad met Bestanden laden de afzonderlijke, lokaal verstrekte JSON-momentopname van schema 0.4. Deze testomgeving gebruikt geen productie-API en heeft geen PWA-registratie.
+Download het zelfstandige bestand `beta-preview.html` en open het lokaal (of download de branch als ZIP, pak uit en open `index.html`). Laad met Bestand laden de afzonderlijk verstrekte JSON-momentopname: `beta: true`, `schemaVersion: 1`, `apiSchemaVersion: "0.4"`. Deze testomgeving gebruikt geen productie-API en heeft geen PWA-registratie.
 
 ## Migratie
 De V0.4 Apps Script-code wordt afzonderlijk en privé geleverd. Behoud de bestaande productie-API-URL, PWA-identiteit, scope en opslag. V0.3-clients herkennen werk/herstel maar tekenen tussenherstel alleen als voorbeeldpaar doordat Herhalingen leeg blijft. De nieuwe UI kan de complete reeks na ontvangst van betweenRepetitions tekenen.
