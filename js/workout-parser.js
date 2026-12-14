@@ -21,7 +21,7 @@ function parseWorkoutText(text, maxSeconds) {
     const dur=m[2].match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i),sec=3600*Number(dur[1]||0)+60*Number(dur[2]||0)+Number(dur[3]||0);
     if(!Number.isInteger(sec)||sec<1||sec>7200)return invalid();
     const cue=(m[1]||'Inspanning').trim();
-    const r=cue.match(/\bRPE\s*(10|[1-9])(?:[-–](10|[1-9]))?\b/i);
+    const r=cue.match(/\(RPE\s*(10|[1-9])(?:[-–](10|[1-9]))?\)/i);
     if(/\bRPE\b/i.test(cue)&&!r)return invalid();
     let rpe=r?{lo:Number(r[1]),hi:Number(r[2]||r[1])}:null;
     if(rpe&&rpe.hi<rpe.lo)return invalid();
