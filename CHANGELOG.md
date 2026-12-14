@@ -1,5 +1,11 @@
 # Spartaan Training Coach
 
+## V0.12 Intervals-notatie — productie
+- API V0.5 live gecontroleerd: 53 agenda-items, 168 trainingsonderdelen en 104 bibliotheekoefeningen; 33 sessiereeksen en 18 bibliotheekreeksen.
+- Intervals.icu-gebaseerde tijdnotatie, RPE per fase, grafieken, duurcontrole, persoonlijke wattages bij expliciete FTP-doelen en verbeterde RPE-kleuren.
+- Home-balk toont RPE-bereik zonder afgesneden labels. Nieuwe cacheversie; bestaande API, opslag, manifest en automatische synchronisatie behouden.
+- Bèta blijft afzonderlijk; nog geen volledige browsertest of importtest in Intervals.icu.
+
 ## V0.11 Intensiteit — 14 december 2026
 - Productiepromotie na activatie van API V0.4: gescheiden RPE, herstel na elke of tussen herhalingen, verbeterde instructies en basisintensiteit in de bibliotheek.
 - Productie-API, lokale opslag, manifest, PWA-scope en live synchronisatie behouden. De afzonderlijke redactionele bètaplanner is niet overgezet; conceptadviezen blijven privé.
