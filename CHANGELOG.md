@@ -1,5 +1,11 @@
 # Spartaan Training Coach
 
+## V0.12 Intervals-notatie (bèta)
+- Tijdgebaseerde subset van Intervals.icu workout builder: minuten/seconden/uren, FTP-percentage, freeride, cadans en vlakke herhaalblokken. RPE als tekstcue, niet als FTP-conversie.
+- Grafiek per fase met duurproportionele breedte, RPE-hoogte en legenda; tijd buiten de gespecificeerde reeks blijft apart. Nieuwe gegevens voorrang op oude intervalvelden.
+- Overlappende RPE-zones zijn niet meer grijs; Home toont het bereik onder de balk. Oude API blijft ondersteund.
+- Geen productiepublicatie. API V0.5 nodig voor de nieuwe notatie; sportinhoudelijke beoordeling blijft apart.
+
 ## V0.11 Intensiteit — 14 december 2026
 - Productiepromotie na activatie van API V0.4: gescheiden RPE, herstel na elke of tussen herhalingen, verbeterde instructies en basisintensiteit in de bibliotheek.
 - Productie-API, lokale opslag, manifest, PWA-scope en live synchronisatie behouden. De afzonderlijke redactionele bètaplanner is niet overgezet; conceptadviezen blijven privé.

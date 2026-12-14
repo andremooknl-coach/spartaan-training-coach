@@ -1,4 +1,4 @@
-const CACHE='spartaan-shell-v011-release1';const SHELL=['./','./index.html','./css/app.css','./css/premium.css','./css/experience.css','./js/app.js','./js/experience.js','./js/pwa.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE='spartaan-shell-v012-beta1';const SHELL=['./','./index.html','./css/app.css','./css/premium.css','./css/experience.css','./js/app.js','./js/experience.js','./js/pwa.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('spartaan-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
