@@ -1,6 +1,7 @@
 # Spartaan Training Coach
 
-## V0.10 Premium Experience Beta — 14 december 2026
+## V0.10 Premium Experience — 14 december 2026
+- Productierelease na functionele en visuele acceptatie door André. Alleen releaseaanduidingen en de cacheversie zijn aangepast ten opzichte van de goedgekeurde bèta.
 - Compactere header en eerstvolgende training, met duidelijke datum, duur, aanvang en aantal onderdelen.
 - Visuele trainingsweek op Home en Weekplanning, kalenderlabels T/W/×, dagselectie, Vandaag en Wis filters.
 - Trainingsopbouw eerder zichtbaar, veiligheids- en organisatie-instructies direct bereikbaar, uitgebreide doelen, RPE-hulp en delen daaronder. Alle niveauvarianten en bestaande compact/uitgebreid-werking behouden.
