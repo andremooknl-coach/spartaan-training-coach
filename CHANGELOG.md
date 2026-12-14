@@ -1,5 +1,12 @@
 # Spartaan Training Coach
 
+## V0.11 Coaching Content — intensiteitsmodel (bèta)
+- Gescheiden RPE-waarden voor werk en herstel; herstel uitsluitend tussen herhalingen wanneer expliciet opgegeven.
+- Intervalgrafieken tellen geen extra eindherstel; onduidelijke varianten tekenen alleen een losse intervalprikkel.
+- Standaardintensiteit van bibliotheekoefeningen apart weergegeven, zonder automatische overname in sessies.
+- Backwards compatible met de oude API; V0.4 levert `betweenRepetitions` en bibliotheekintensiteit. Conceptadviezen en reviewnotities blijven buiten het publieke API-payload.
+- Afzonderlijke bètagegevens blijven lokaal; geen koppeling aan productiegegevens. Productie-release na acceptatie.
+
 ## V0.10 Premium Experience — 14 december 2026
 - Productierelease na functionele en visuele acceptatie door André. Alleen releaseaanduidingen en de cacheversie zijn aangepast ten opzichte van de goedgekeurde bèta.
 - Compactere header en eerstvolgende training, met duidelijke datum, duur, aanvang en aantal onderdelen.
