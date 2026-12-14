@@ -1,5 +1,10 @@
 # Spartaan Training Coach
 
+## V0.12.1 — app-updates
+- Bestaande wachtende serviceworker direct activeren bij een nieuwe start, zolang de gebruiker nog niet actief is. Een later gevonden update kan met dezelfde vernieuwingsknop worden geactiveerd; geen automatische onderbreking tijdens gebruik door deze tab.
+- Zichtbare versie, updatebevestiging na herladen, automatische bestaande gegevenssynchronisatie na start. Nieuwe cacheversie met verse shell-resources. Persoonlijke opslag en manifest ongewijzigd.
+- Eerste overgang vanaf V0.12 kan nog de oude updateknop vereisen.
+
 ## V0.12 Intervals-notatie — productie
 - API V0.5 live gecontroleerd: 53 agenda-items, 168 trainingsonderdelen en 104 bibliotheekoefeningen; 33 sessiereeksen en 18 bibliotheekreeksen.
 - Intervals.icu-gebaseerde tijdnotatie, RPE per fase, grafieken, duurcontrole, persoonlijke wattages bij expliciete FTP-doelen en verbeterde RPE-kleuren.

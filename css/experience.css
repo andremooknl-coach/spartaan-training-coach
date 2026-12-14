@@ -12,3 +12,6 @@ header{position:relative;box-shadow:none}.head,body.light .head{padding-block:va
 
 /* Release: override fixed-height hero bar and allow RPE labels to remain visible. */
 .nextHero .bar.rpeOverview,.bar.rpeOverview{height:auto;min-height:28px;overflow:visible;border-radius:0}.rpeOverviewPart{min-width:24px}.rpeOverviewPart small{font-size:10px;color:inherit;line-height:1.35}.bar.rpeOverview{flex-wrap:wrap}.rpeOverviewPart>span{width:100%;min-width:0}.workoutChart{max-width:100%;height:auto}.workoutLegendRow>div{overflow-wrap:anywhere}
+
+/* V0.12.1 application update feedback */
+.appVersion{display:inline-block;font-size:10px;font-weight:650;opacity:.85;white-space:nowrap;margin-inline-start:4px}.appUpdateStatus{padding:7px 16px;font-size:12px;line-height:1.4;background:var(--panel2);color:var(--ink);border-top:1px solid var(--line)}.appUpdateStatus[hidden]{display:none}.sync #refresh{flex-shrink:0;white-space:nowrap}
