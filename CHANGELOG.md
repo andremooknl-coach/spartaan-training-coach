@@ -1,5 +1,10 @@
 # Spartaan Training Coach
 
+## V0.11 Intensiteit — 14 december 2026
+- Productiepromotie na activatie van API V0.4: gescheiden RPE, herstel na elke of tussen herhalingen, verbeterde instructies en basisintensiteit in de bibliotheek.
+- Productie-API, lokale opslag, manifest, PWA-scope en live synchronisatie behouden. De afzonderlijke redactionele bètaplanner is niet overgezet; conceptadviezen blijven privé.
+- Live HTTP 200, API-schema 0.4, 53 agenda-items, 168 onderdelen, 104 oefeningen; productiekandidaat controleert de live data, intervalduur en publieke veldselectie. Fysieke PWA-installatie en volledige browsertest blijven te controleren.
+
 ## V0.10 Premium Experience — 14 december 2026
 - Productierelease na functionele en visuele acceptatie door André. Alleen releaseaanduidingen en de cacheversie zijn aangepast ten opzichte van de goedgekeurde bèta.
 - Compactere header en eerstvolgende training, met duidelijke datum, duur, aanvang en aantal onderdelen.
