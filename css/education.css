@@ -7,3 +7,6 @@
 
 /* Concepttraining */
 .ed-suggest{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.ed-suggest .ed-ex-row{flex:1;min-width:0;border-bottom:0}.ed-suggest-concept{margin-bottom:16px}.ed-suggest-concept>button{margin-top:5px}.ed-draft-item{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.ed-draft-item small{display:block;color:var(--muted);font-size:.77rem}.ed-draft-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.ed-draft-controls button{min-height:40px;padding:5px 9px}.ed-draft{border-left:4px solid var(--brand)}
+
+/* Android: unrestricted system file picker; validate file content in JS. */
+.ed-import-controls{flex:1;min-width:0}.ed-import-controls .ed-file{max-width:100%}.ed-paste{margin-top:12px;width:100%}.ed-paste summary{cursor:pointer;font-size:.84rem;color:var(--brand);font-weight:650}.ed-paste textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--control);border-radius:var(--r2);resize:vertical;min-height:88px}.ed-paste button{min-height:44px}.ed-paste-error{white-space:normal;overflow-wrap:anywhere}

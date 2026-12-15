@@ -1,5 +1,9 @@
 # Spartaan Training Coach
 
+## V0.13.1 Opleiding — Android import
+- Verwijder accept-filter van beide bestandsinputs; inhoudsvalidatie blijft actief.
+- FileReader fallback, herselectie van hetzelfde bestand, expliciete foutmelding en alternatieve plakinvoer (CSV/TSV/JSON).
+
 ## V0.13 Opleiding — afzonderlijke bèta
 - Wieleropleiding, Mijn ontwikkeling, leerdoelen bij trainingen en oefeningen, dekking en trainerselectie.
 - Concepttraining samenstellen: oefening toevoegen, duur en volgorde wijzigen, lokaal bewaren, JSON-/tekstexport. Trainingsdekking en terugverwijzing van leerdoel naar trainingsdag.
