@@ -80,7 +80,59 @@ function edConcept(c){return `<details class="card ed-concept"><summary>${esc(c[
 
 function edExRow(x,sub){return `<button class="ed-ex-row" onclick="edOpenExercise('${esc(x.id)}')"><span><strong>${esc(x.name)}</strong><small>${esc(sub)}</small></span><span>›</span></button>`}
 
-function edGoalDetail(g){let e=edModel(),cs=new Set(e.contextLinks.filter(x=>x[0]===g[0]).map(x=>x[1])),xs=e.exerciseLinks.filter(x=>x[1]===g[0]),cc=e.concepts.filter(x=>String(x[2]).split(';').includes(g[0]));return `<button class="back flat" onclick="edBack()">‹ Terug</button><div class="intro"><div class="kicker">${esc(edDomain(g)?.[1]||'')} / ${esc(edGroup(g)?.[2]||'')}</div><h1>${esc(g[3])}</h1><p class="muted">${esc(g[2])} · ${esc(g[5])}</p></div><section class="card"><h2>Leerdoel</h2><p>${esc(g[4])}</p><div class="ed-tags">${e.contexts.filter(x=>cs.has(x[0])).map(x=>`<span>${esc(x[2])}</span>`).join('')}</div></section><details class="card"><summary>Ontwikkelniveaus</summary>${e.levels.filter(x=>x[0]===g[2]).map(x=>`<div class="ed-level"><b>${esc(x[1])} · ${esc(x[2])}</b><p>${esc(x[3])}</p></div>`).join('')}</details><section class="card"><h2>Gekoppelde oefeningen</h2>${xs.length?xs.map(x=>edExRow(ED.snapshot.planning.exercises.find(y=>y.id===x[0]),x[2]+' · '+x[3])).join(''):'<p class="muted">Nog geen bestaande oefening gekoppeld.</p>'}</section>${edGoalSessions(g)}${cc.length?`<section class="section"><h2>Vrijgegeven oefen- en lesvormen</h2>${cc.map(edConcept).join('')}</section>`:''}<section class="card"><h2>Mijn inschatting</h2>${edRating(g,false)}${edRating(g,true)}${role==='trainer'?`<button class="primary" onclick="edToggle('${g[0]}')">${ED.selected.has(g[0])?'Verwijder uit samensteller':'Selecteer voor training'}</button>`:''}${edNotice()}</section>`}
+function edVisual(id){
+  // Original top-view schematics, not quantitative distances.
+  const ink='var(--ink)',brand='var(--brand)',muted='var(--muted)',accent='var(--accent)';
+  const r=(x,y,color=brand,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-7" y="-17" width="14" height="34" rx="6" fill="${color}"/><rect x="-2.5" y="-16" width="5" height="32" rx="2" fill="${ink}" opacity=".38"/><circle cx="0" cy="-7" r="5" fill="${color}" stroke="${ink}" stroke-width="1"/><path d="M-9 -4H9" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  const t=(x,y,s,align='start',size=11,color=ink)=>`<text x="${x}" y="${y}" text-anchor="${align}" font-size="${size}" fill="${color}">${esc(s)}</text>`;
+  const a=(x1,y1,x2,y2,color=brand)=>{let dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;return `<path d="M${x1} ${y1}L${x2} ${y2} M${x2-7*ux+4*uy} ${y2-7*uy-4*ux}L${x2} ${y2}L${x2-7*ux-4*uy} ${y2-7*uy+4*ux}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`};
+  const p=(x,w=160)=>`<rect x="${x}" y="8" width="${w}" height="164" rx="10" fill="${muted}" fill-opacity=".09" stroke="${muted}" stroke-opacity=".23"/>`;
+  const road=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${muted}" fill-opacity=".15"/>`;
+  let body='',caption='';
+  switch(id){
+    case 'wind-na-bocht':
+      body=p(5)+p(175)+t(85,26,'Vóór de bocht','middle')+t(255,26,'Na de bocht','middle')+road(46,34,90,128)+road(213,34,100,128)+a(22,75,22,42,ink)+a(192,75,192,42,ink)+t(18,88,'Rij','start',9,muted)+t(188,88,'Rij','start',9,muted)+a(58,38,58,66,'#5797c9')+a(124,38,124,66,'#5797c9')+a(209,38,241,65,'#5797c9')+a(267,38,299,65,'#5797c9')+r(91,69)+r(91,119,accent)+r(248,69)+r(276,119,accent)+t(91,151,'Recht achter','middle',10)+t(263,151,'Schuin achter','middle',10);
+      caption='Bovenaanzicht in de rijrichting van de renner. Blauwe pijlen tonen voorbeeldrichtingen van de relatieve wind; de gemarkeerde renner kiest pas na de bocht bij vrije ruimte een andere positie. Niet op schaal.';
+      break;
+    case 'kopwissel':
+      body=p(5)+p(175)+t(85,26,'Kopbeurt','middle')+t(255,26,'Na overname','middle')+road(32,34,106,130)+road(202,34,106,130)+r(85,55,accent)+r(85,99)+r(85,143)+r(242,55)+r(242,99)+r(290,105,accent)+a(18,75,18,42,ink)+a(188,75,188,42,ink)+a(289,56,289,78,accent)+a(289,130,289,151,accent);
+      caption='De nieuwe koprenner houdt het afgesproken tempo aan. De vorige koprenner zakt langs de afgesproken veilige wisselzijde terug en sluit pas aan bij vrije ruimte.';
+      break;
+    case 'waaier':
+      body=p(5,330)+t(170,26,'Zijwind: beschutte positie','middle')+road(88,34,174,128)+a(30,75,30,42,ink)+a(65,40,120,75,'#5797c9')+a(113,40,168,75,'#5797c9')+a(161,40,216,75,'#5797c9')+r(143,66)+r(173,109,accent)+r(203,149)+t(281,99,'Vrije','start',10)+t(281,112,'ruimte','start',10);
+      caption='Bij zijwind kan een positie schuin achter de voorganger beschutting geven. Veilige beschikbare breedte en reactieruimte gaan vóór aerodynamisch voordeel.';
+      break;
+    case 'gat-sluiten':
+      body=p(5)+p(175)+t(85,26,'Gat dicht rijden','middle')+t(255,26,'Rustig aansluiten','middle')+road(40,34,90,128)+road(210,34,90,128)+r(85,54)+r(85,140,accent)+a(85,118,85,80,accent)+r(255,54)+r(255,110,accent)+t(255,151,'Tempo gelijk','middle',10)+a(18,78,18,43,ink)+a(188,78,188,43,ink);
+      caption='Verklein het gat beheerst. Breng je snelheid vóór het aansluiten terug naar die van de voorganger, met voldoende reactieruimte.';
+      break;
+    case 'positie-bocht':
+      body=p(5,330)+t(170,26,'Kies je plek vóór de bocht','middle')+`<path d="M30 136H201Q267 136 267 65V35" fill="none" stroke="${muted}" stroke-width="60" stroke-opacity=".17"/><path d="M30 136H201Q267 136 267 65V35" fill="none" stroke="${muted}" stroke-dasharray="5 6" opacity=".55"/>`+r(70,136,brand,90)+r(120,136,accent,90)+r(176,136,brand,90)+a(42,91,157,91,accent)+t(96,80,'Rechte zone','middle',10)+a(267,60,267,36,ink);
+      caption='Kies een vrije positie op het rechte stuk. Rijd daarna voorspelbaar door de bocht zonder afsnijden of inhalen binnen de oefenzone.';
+      break;
+    case 'wieloverlap':
+      body=p(5)+p(175)+t(85,26,'Reactieruimte','middle')+t(255,26,'Risico: overlap','middle')+road(40,34,90,128)+road(210,34,90,128)+r(85,61)+r(85,120,accent)+r(250,61)+r(262,92,accent)+`<circle cx="256" cy="79" r="15" fill="none" stroke="#dc815c" stroke-width="2" stroke-dasharray="3 3"/>`+a(18,74,18,40,ink)+a(188,74,188,40,ink)+t(255,151,'Te weinig zijruimte','middle',10);
+      caption='Rechts: gevaarlijke wieloverlap bij onvoldoende zijruimte. Afstand hangt af van snelheid, omstandigheden en vaardigheid; dit is geen maatvoering.';
+      break;
+    case 'finishbeweging':
+      body=p(5,330)+t(170,26,'Vlak vóór de finishlijn','middle')+road(111,36,118,128)+`<path d="M111 55H229" stroke="${ink}" stroke-width="3" stroke-dasharray="6 4"/>`+r(170,94,accent)+a(170,74,170,59,accent)+a(83,103,83,59,ink)+t(236,58,'Finish','start',10)+t(170,150,'Rechtuit en uitrijden','middle',10);
+      caption='Timingprincipe, geen exacte afstand. Begin de beheerste beweging vlak vóór de lijn en houd beide wielen aan de grond. Eerst individueel oefenen.';
+      break;
+    default:return '';
+  }
+  return `<figure class="ed-knowledge-visual"><svg viewBox="0 0 340 180" role="img" aria-label="${esc(caption)}">${body}</svg><figcaption>${esc(caption)}</figcaption></figure>`;
+}
+
+function edKnowledgeCard(g){
+  const e=edModel(),released=(e?.cards||[]).find(x=>x[0]===g[0]),review=role==='trainer'?(e?.reviewCards||[]).find(x=>x[0]===g[0]):null,c=released||review;
+  if(!c)return '';
+  const src=String(c[10]||'').trim(),link=/^https:\/\/[^\s<>"']+$/i.test(src)?`<a href="${esc(src)}" target="_blank" rel="noopener noreferrer">Bron openen ↗</a>`:'';
+  const sections=[['Wat leer je?',2],['Waarom is dit belangrijk?',3],['Hoe pas je het toe?',4],['Veelgemaakte fouten',5],['Wanneer beheers je dit?',7]];
+  const detail=([label,i])=>c[i]?`<h3>${label}</h3><p>${esc(c[i])}</p>`:'';
+  return `<section class="card ed-knowledge"><div class="ed-eyebrow">Competentiekaart${review&&!released?' · alleen trainerpreview':''}</div><h2>${esc(c[1])}</h2>${review&&!released?`<p class="ed-note">${esc(c[9])} · Nog geen vrijgegeven lesinhoud. Alleen in deze privébèta.</p>`:''}${sections.slice(0,2).map(detail).join('')}${edVisual(c[8])}${sections.slice(2).map(detail).join('')}${c[6]?`<div class="ed-coach-cue"><strong>Onthoud</strong><p>${esc(c[6])}</p></div>`:''}${c[11]||link?`<details class="ed-card-source"><summary>Onderbouwing en beperkingen</summary><p>${esc(c[11]||'')}</p>${link}</details>`:''}</section>`;
+}
+
+function edGoalDetail(g){let e=edModel(),cs=new Set(e.contextLinks.filter(x=>x[0]===g[0]).map(x=>x[1])),xs=e.exerciseLinks.filter(x=>x[1]===g[0]),cc=e.concepts.filter(x=>String(x[2]).split(';').includes(g[0]));return `<button class="back flat" onclick="edBack()">‹ Terug</button><div class="intro"><div class="kicker">${esc(edDomain(g)?.[1]||'')} / ${esc(edGroup(g)?.[2]||'')}</div><h1>${esc(g[3])}</h1><p class="muted">${esc(g[2])} · ${esc(g[5])}</p></div><section class="card"><h2>Leerdoel</h2><p>${esc(g[4])}</p><div class="ed-tags">${e.contexts.filter(x=>cs.has(x[0])).map(x=>`<span>${esc(x[2])}</span>`).join('')}</div></section>${edKnowledgeCard(g)}<details class="card"><summary>Ontwikkelniveaus</summary>${e.levels.filter(x=>x[0]===g[2]).map(x=>`<div class="ed-level"><b>${esc(x[1])} · ${esc(x[2])}</b><p>${esc(x[3])}</p></div>`).join('')}</details><section class="card"><h2>Gekoppelde oefeningen</h2>${xs.length?xs.map(x=>edExRow(ED.snapshot.planning.exercises.find(y=>y.id===x[0]),x[2]+' · '+x[3])).join(''):'<p class="muted">Nog geen bestaande oefening gekoppeld.</p>'}</section>${edGoalSessions(g)}${cc.length?`<section class="section"><h2>Vrijgegeven oefen- en lesvormen</h2>${cc.map(edConcept).join('')}</section>`:''}<section class="card"><h2>Mijn inschatting</h2>${edRating(g,false)}${edRating(g,true)}${role==='trainer'?`<button class="primary" onclick="edToggle('${g[0]}')">${ED.selected.has(g[0])?'Verwijder uit samensteller':'Selecteer voor training'}</button>`:''}${edNotice()}</section>`}
 
 function edMetrics(items){return `<div class="ed-metrics">${items.map(([a,b])=>`<div><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join('')}</div>`}
 

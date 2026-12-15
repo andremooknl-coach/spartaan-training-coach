@@ -10,3 +10,14 @@
 
 /* Android: unrestricted system file picker; validate file content in JS. */
 .ed-import-controls{flex:1;min-width:0}.ed-import-controls .ed-file{max-width:100%}.ed-paste{margin-top:12px;width:100%}.ed-paste summary{cursor:pointer;font-size:.84rem;color:var(--brand);font-weight:650}.ed-paste textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--control);border-radius:var(--r2);resize:vertical;min-height:88px}.ed-paste button{min-height:44px}.ed-paste-error{white-space:normal;overflow-wrap:anywhere}
+
+/* V0.15.0: compact educational cards and original schematic visuals. */
+.ed-knowledge h3{font-size:.98rem;margin:16px 0 4px;color:var(--ink)}
+.ed-knowledge p{margin:4px 0 10px;font-size:.88rem;line-height:1.55}
+.ed-knowledge-visual{margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r3);padding:10px}
+.ed-knowledge-visual svg{display:block;width:100%;height:auto;max-width:520px;margin:auto}
+.ed-knowledge-visual figcaption{font-size:.76rem;line-height:1.4;color:var(--muted);margin:7px 4px 2px}
+.ed-coach-cue{border-left:3px solid var(--brand);padding:9px 12px;background:var(--panel2);border-radius:var(--r2);margin-top:12px}
+.ed-coach-cue p{margin:5px 0 0}
+.ed-card-source{margin-top:12px;font-size:.8rem;color:var(--muted)}
+.ed-card-source a{color:var(--brand)}

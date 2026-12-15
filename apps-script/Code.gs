@@ -1,5 +1,5 @@
 /**
- * Spartaan Training Coach V0.14.3 - afzonderlijke opleidingsbeta.
+ * Spartaan Training Coach V0.15.0 - afzonderlijke opleidingsbeta.
  * Backend: alleen-lezen Google Sheets.
  * Frontend: Index.html.
  * Scriptproperty: BETA_SHEET_ID.
@@ -16,6 +16,7 @@ const BETA_COLUMNS_ = {
   "OPL_Oefening_Leerdoel": 4,
   "OPL_Training_Leerdoel": 6,
   "OPL_Oefenconcepten": 20,
+  "OPL_Kenniskaarten": 13,
   "Oefeningenbibliotheek": 29,
   "Kalender": 19,
   "Trainingsopbouw": 27,
@@ -28,7 +29,7 @@ const BETA_COLUMNS_ = {
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Spartaan V0.14.3 Opleidingsbeta')
+    .setTitle('Spartaan V0.15.0 Opleidingsbeta')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -76,7 +77,9 @@ function testBetaConnection() {
     agendaItems: data.planning.events.length,
     oefeningen: data.planning.exercises.length,
     leerdoelen: data.education.goals.length,
-    vrijgegeven: data.education.concepts.length
+    vrijgegeven: data.education.concepts.length,
+    kenniskaarten: data.education.cards.length,
+    reviewkaarten: data.education.reviewCards.length
   }, null, 2));
 }
 
@@ -85,8 +88,8 @@ function testBetaConnection() {
  */
 function testBetaHtml() {
   const html = HtmlService.createHtmlOutputFromFile('Index').getContent();
-  if (!html.includes('V0.14.3 Live Opleiding')) {
-    throw Error('Index.html bevat niet de verwachte versie V0.14.3.');
+  if (!html.includes('V0.15.0 Live Opleiding')) {
+    throw Error('Index.html bevat niet de verwachte versie V0.15.0.');
   }
   console.log('Index.html OK; ' + html.length + ' tekens.');
 }
@@ -98,7 +101,24 @@ function buildBetaData_(tables,stamp){
  const rows=(k)=>{const a=tables[k];if(!Array.isArray(a)||!a.length)throw Error('Tabblad ontbreekt: '+k);return a.slice(1).filter(r=>r[0])};
  const iso=s=>/^\d\d-\d\d-\d{4}$/.test(s)?s.slice(6)+"-"+s.slice(3,5)+"-"+s.slice(0,2):s;
  const intensity=(x,i)=>({workRpe:x[i]||"",recoveryRpe:x[i+1]||"",ftpPercent:x[i+2]||"",workSeconds:x[i+3]||"",recoverySeconds:x[i+4]||"",repetitions:x[i+5]||"",series:x[i+6]||"",seriesRecoverySeconds:x[i+7]||"",seriesRecoveryRpe:x[i+8]||"",betweenRepetitions:x[i+9]||""});
- const concepts=rows('OPL_Oefenconcepten').filter(r=>r[14]==='Vrijgegeven'&&String(r[15]).trim()!==''&&Number.isInteger(Number(r[15]))&&Number(r[15])>0&&String(r[15])===String(r[16])&&String(r[17]||'').trim()!=='').map(r=>[...r.slice(0,15),r[19]||'Niet getest']);
+ const goalRows=rows('OPL_Leerdoelen');
+ const goalIds=new Set(goalRows.map(r=>r[0]));
+ const relations=rows('OPL_Oefening_Leerdoel');
+ // A release requires a complete explicit classification, never implicit primary goals.
+ const concepts=rows('OPL_Oefenconcepten').filter(r=>
+   r[14]==='Vrijgegeven' && Number.isInteger(Number(r[15])) && Number(r[15])>0 &&
+   String(r[15])===String(r[16]) && String(r[17]||'').trim()!=='' &&
+   explicitConceptLinks_(r,relations,goalIds)
+ ).map(r=>[...r.slice(0,15),r[19]||'Niet getest']);
+ // Private owner-only beta. Review cards are not approved learning materials.
+ const cardRows=rows('OPL_Kenniskaarten').filter(r=>goalIds.has(r[0])&&String(r[2]||'').trim()!=='');
+ const cardIds=new Set();
+ for(const r of cardRows){
+   if(cardIds.has(r[0]))throw Error('Dubbele kenniskaart: '+r[0]);
+   cardIds.add(r[0]);
+ }
+ const cards=cardRows.filter(r=>r[9]==='Vrijgegeven');
+ const reviewCards=cardRows.filter(r=>['Concept – trainerreview','Bronreview vereist'].includes(r[9]));
  const approved=new Set(concepts.map(r=>r[0]));
  const exercises=rows('Oefeningenbibliotheek').map(x=>({id:x[0],name:x[1],domain:x[2],goal:x[4],instructions:x[5],coaching:x[6],variants:[x[7]||"",x[8]||"",x[9]||""],safety:x[10]||"",raceWhy:x[12]||"",successCriteria:x[13]||"",intensity:intensity(x,14),workout:x[28]?{text:x[28]}:null}));
  const exMap=new Map(exercises.map(x=>[x.id,x]));
@@ -107,7 +127,14 @@ function buildBetaData_(tables,stamp){
  const events=rows('Kalender').map(x=>({id:x[0],date:iso(x[1]),start:x[3]||"",end:x[4]||"",type:x[5]||"",theme:x[6]||"",title:x[7]||"",location:x[8]||"",status:x[10]||"",technicalGoal:x[15]||"",physicalGoal:x[16]||"",successCriteria:x[17]||"",organization:x[18]||"",parts:parts.filter(p=>p.trainingId===x[0]).sort((a,b)=>a.order-b.order)}));
  const profiles=rows('Profielen').map(x=>({code:x[0],category:x[1],year:Number(x[2]),level:Number(x[3]),description:x[4]||""}));
  const weeks=rows('Weekplanning').map(x=>({number:Number(x[0]),monday:iso(x[1]),sunday:iso(x[2]),phase:x[3],tuesday:x[4],thursday:x[5],weekend:x[6],load:x[7],status:x[9]}));
- const exerciseLinks=rows('OPL_Oefening_Leerdoel').filter(r=>!String(r[0]).startsWith('CON-')||approved.has(r[0])).map(r=>r.slice(0,4));const seen=new Set(exerciseLinks.map(r=>r[0]+'|'+r[1]));
- for(const c of concepts)for(const k of String(c[2]).split(';').map(s=>s.trim()).filter(Boolean)){const key=c[0]+'|'+k;if(!seen.has(key)){exerciseLinks.push([c[0],k,'Primair','Vrijgegeven']);seen.add(key)}}
- return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts},planning:{events,profiles,weeks,exercises}};
+ const exerciseLinks=relations.filter(r=>!String(r[0]).startsWith('CON-')||approved.has(r[0])).map(r=>approved.has(r[0])?[r[0],r[1],r[2],'Vrijgegeven']:r.slice(0,4));
+ return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts,cards,reviewCards},planning:{events,profiles,weeks,exercises}};
+}
+
+/** Validate explicitly reviewed primary and secondary relationships. */
+function explicitConceptLinks_(concept,relations,goalIds){
+  const keys=String(concept[2]||'').split(';').map(k=>k.trim()).filter(Boolean);
+  if(!keys.length||keys.length!==new Set(keys).size||keys.some(k=>!goalIds.has(k)))return false;
+  const found=relations.filter(r=>r[0]===concept[0]);
+  return found.length===keys.length&&new Set(found.map(r=>r[1])).size===keys.length&&found.every(r=>keys.includes(r[1])&&['Primair','Secundair'].includes(r[2]))&&found.some(r=>r[2]==='Primair');
 }
