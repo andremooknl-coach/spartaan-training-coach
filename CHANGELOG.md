@@ -2,6 +2,7 @@
 
 ## V0.13 Opleiding — afzonderlijke bèta
 - Wieleropleiding, Mijn ontwikkeling, leerdoelen bij trainingen en oefeningen, dekking en trainerselectie.
+- Concepttraining samenstellen: oefening toevoegen, duur en volgorde wijzigen, lokaal bewaren, JSON-/tekstexport. Trainingsdekking en terugverwijzing van leerdoel naar trainingsdag.
 - Lokale zelfevaluatie per leerdoel-ID en JSON-backup; onbekende waarden tellen niet mee.
 - Privé CSV-snapshot, geen productie-API of serviceworker; geen privédata in repository.
 - Koppelingen en oefenconcepten zijn voorstellen; live Apps Script en browseracceptatie nog niet afgerond.
