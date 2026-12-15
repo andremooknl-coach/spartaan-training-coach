@@ -1,3 +1,8 @@
+# V0.14 Live opleidingsbèta
+- Afzonderlijke owner-only Apps Script-webapp met live bronbladlezing, lokale cache en automatische vernieuwing.
+- Serverzijdige vrijgavecontrole op status, versie en besluitdatum; interne feedback niet geleverd; praktijkstatus apart.
+- Geen centrale schrijf- of goedkeuringsfunctie. Implementatie door eigenaar nog vereist.
+
 # Spartaan Training Coach
 
 ## V0.13.1 Opleiding — Android import
