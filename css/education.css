@@ -27,3 +27,14 @@
 .ed-research .ed-source-entry summary{font-weight:600;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
 .ed-research .ed-source-entry p{margin:8px 0;font-size:.88rem;line-height:1.5}
 .ed-research a{color:var(--brand);overflow-wrap:anywhere}
+
+/* V0.17.0 private research review */
+.rd-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.rd-tabs button{font-size:.82rem;padding:8px 10px}
+.rd-tabs .on{background:var(--brand);color:white}
+.rd-record>summary{cursor:pointer;line-height:1.4;padding:4px 0}
+.rd-record>summary span{font-weight:650}
+.rd-record>summary small{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.rd-record h4,.ed-source-entry h4{font-size:.9rem;margin:14px 0 4px}
+.rd-text{white-space:pre-line;overflow-wrap:anywhere;font-size:.88rem;line-height:1.55;margin:5px 0 10px}
+.rd-visual img{display:block;width:100%;height:auto;max-width:560px;margin:auto;background:#fff;border-radius:8px}

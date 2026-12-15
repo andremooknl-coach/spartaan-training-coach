@@ -1,5 +1,5 @@
 /**
- * Spartaan Training Coach V0.16.0 - afzonderlijke opleidingsbeta.
+ * Spartaan Training Coach V0.17.0 - afzonderlijke opleidingsbeta.
  * Backend: alleen-lezen Google Sheets.
  * Frontend: Index.html.
  * Scriptproperty: BETA_SHEET_ID.
@@ -22,6 +22,11 @@ const BETA_COLUMNS_ = {
   "OPL_Reglementen": 11,
   "OPL_Onderzoekshiaten": 6,
   "OPL_Didactiek": 5,
+  "RD_Competenties": 29,
+  "RD_Oefeningen": 22,
+  "RD_Bronnen": 14,
+  "RD_Visuals": 13,
+  "RD_Hiaten": 8,
   "Oefeningenbibliotheek": 29,
   "Kalender": 19,
   "Trainingsopbouw": 27,
@@ -34,7 +39,7 @@ const BETA_COLUMNS_ = {
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Spartaan V0.16.0 Opleidingsbeta')
+    .setTitle('Spartaan V0.17.0 Opleidingsbeta')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -89,7 +94,12 @@ function testBetaConnection() {
     bronkoppelingen: data.education.research.links.length,
     regelrecords: data.education.research.rules.length,
     onderzoekshiaten: data.education.research.gaps.length,
-    didactischePrincipes: data.education.research.didactics.length
+    didactischePrincipes: data.education.research.didactics.length,
+    onderzoeksCompetenties: data.education.bundle.competencies.length,
+    onderzoeksOefeningen: data.education.bundle.exercises.length,
+    onderzoeksBronnen: data.education.bundle.sources.length,
+    onderzoeksVisuals: data.education.bundle.visuals.length,
+    onderzoeksHiaten: data.education.bundle.gaps.length
   }, null, 2));
 }
 
@@ -98,8 +108,8 @@ function testBetaConnection() {
  */
 function testBetaHtml() {
   const html = HtmlService.createHtmlOutputFromFile('Index').getContent();
-  if (!html.includes('V0.16.0 Live Opleiding')) {
-    throw Error('Index.html bevat niet de verwachte versie V0.16.0.');
+  if (!html.includes('V0.17.0 Live Opleiding')) {
+    throw Error('Index.html bevat niet de verwachte versie V0.17.0.');
   }
   console.log('Index.html OK; ' + html.length + ' tekens.');
 }
@@ -141,6 +151,15 @@ function buildBetaData_(tables,stamp){
  if(sourceIds.size!==research.sources.length)throw Error('Dubbel bron-ID');
  if(research.links.some(r=>!goalIds.has(r[0])||!sourceIds.has(r[1])))throw Error('Onbekende bron- of leerdoelverwijzing');
  if(research.rules.some(r=>!sourceIds.has(r[7]))||research.didactics.some(r=>!sourceIds.has(r[4]))||research.gaps.some(r=>r[3]&&!goalIds.has(r[3])))throw Error('Onbekende onderzoeksverwijzing');
+ // Separate research review register. No promotion into active goals, exercises or assessments.
+ const bundle={
+   competencies:rows('RD_Competenties'),
+   exercises:rows('RD_Oefeningen'),
+   sources:rows('RD_Bronnen'),
+   visuals:rows('RD_Visuals'),
+   gaps:rows('RD_Hiaten')
+ };
+ validateResearchBundle_(bundle,goalIds,sourceIds);
  const approved=new Set(concepts.map(r=>r[0]));
  const exercises=rows('Oefeningenbibliotheek').map(x=>({id:x[0],name:x[1],domain:x[2],goal:x[4],instructions:x[5],coaching:x[6],variants:[x[7]||"",x[8]||"",x[9]||""],safety:x[10]||"",raceWhy:x[12]||"",successCriteria:x[13]||"",intensity:intensity(x,14),workout:x[28]?{text:x[28]}:null}));
  const exMap=new Map(exercises.map(x=>[x.id,x]));
@@ -150,7 +169,7 @@ function buildBetaData_(tables,stamp){
  const profiles=rows('Profielen').map(x=>({code:x[0],category:x[1],year:Number(x[2]),level:Number(x[3]),description:x[4]||""}));
  const weeks=rows('Weekplanning').map(x=>({number:Number(x[0]),monday:iso(x[1]),sunday:iso(x[2]),phase:x[3],tuesday:x[4],thursday:x[5],weekend:x[6],load:x[7],status:x[9]}));
  const exerciseLinks=relations.filter(r=>!String(r[0]).startsWith('CON-')||approved.has(r[0])).map(r=>approved.has(r[0])?[r[0],r[1],r[2],'Vrijgegeven']:r.slice(0,4));
- return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts,cards,reviewCards,research},planning:{events,profiles,weeks,exercises}};
+ return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts,cards,reviewCards,research,bundle},planning:{events,profiles,weeks,exercises}};
 }
 
 /** Validate explicitly reviewed primary and secondary relationships. */
@@ -159,4 +178,14 @@ function explicitConceptLinks_(concept,relations,goalIds){
   if(!keys.length||keys.length!==new Set(keys).size||keys.some(k=>!goalIds.has(k)))return false;
   const found=relations.filter(r=>r[0]===concept[0]);
   return found.length===keys.length&&new Set(found.map(r=>r[1])).size===keys.length&&found.every(r=>keys.includes(r[1])&&['Primair','Secundair'].includes(r[2]))&&found.some(r=>r[2]==='Primair');
+}
+
+/** Validate the separate research review records. */
+function validateResearchBundle_(b,goals,existingSources){
+  const ids=(rows)=>{const s=new Set(rows.map(r=>r[0]));if(s.size!==rows.length||rows.some(r=>!/^[-A-Za-z0-9_]+$/.test(r[0])))throw Error('Dubbel of ongeldig onderzoeks-ID');return s};
+  const ci=ids(b.competencies),ei=ids(b.exercises),si=ids(b.sources),vi=ids(b.visuals);ids(b.gaps);
+  const links=(v,s)=>String(v||'').split(';').filter(Boolean).every(k=>s.has(k));
+  if(b.competencies.some(r=>!links(r[6],goals)||!links(r[18],ci)||!links(r[21],ei)||!links(r[22],si)||!links(r[25],vi)||!['Renner','Trainer'].includes(r[1])||(r[1]==='Trainer'&&r[6])))throw Error('Ongeldige competentieverwijzing');
+  if(b.exercises.some(r=>!links(r[2],ci)||!links(r[3],ci)||r[20]!=='Concept'||r[21]!=='Niet getest'))throw Error('Ongeldige onderzoeks-oefening of status; vrijgave uitsluitend via OPL');
+  if(b.sources.some(r=>r[13]&&!existingSources.has(r[13]))||b.visuals.some(r=>!links(r[8],ci)||!links(r[9],si)||!/^[-A-Za-z0-9+/=]+$/.test(r[12])||r[12].length>50000)||b.gaps.some(r=>!links(r[3],ci)))throw Error('Ongeldige onderzoeksbron, visual of hiaat');
 }
