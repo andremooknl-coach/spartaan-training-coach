@@ -21,3 +21,9 @@
 .ed-coach-cue p{margin:5px 0 0}
 .ed-card-source{margin-top:12px;font-size:.8rem;color:var(--muted)}
 .ed-card-source a{color:var(--brand)}
+
+/* V0.16.0 research register */
+.ed-research .ed-source-entry{border-top:1px solid var(--line);padding:10px 0}
+.ed-research .ed-source-entry summary{font-weight:600;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+.ed-research .ed-source-entry p{margin:8px 0;font-size:.88rem;line-height:1.5}
+.ed-research a{color:var(--brand);overflow-wrap:anywhere}

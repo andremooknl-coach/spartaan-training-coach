@@ -1,5 +1,5 @@
 /**
- * Spartaan Training Coach V0.15.0 - afzonderlijke opleidingsbeta.
+ * Spartaan Training Coach V0.16.0 - afzonderlijke opleidingsbeta.
  * Backend: alleen-lezen Google Sheets.
  * Frontend: Index.html.
  * Scriptproperty: BETA_SHEET_ID.
@@ -17,6 +17,11 @@ const BETA_COLUMNS_ = {
   "OPL_Training_Leerdoel": 6,
   "OPL_Oefenconcepten": 20,
   "OPL_Kenniskaarten": 13,
+  "OPL_Bronnen": 9,
+  "OPL_Bronkoppelingen": 5,
+  "OPL_Reglementen": 11,
+  "OPL_Onderzoekshiaten": 6,
+  "OPL_Didactiek": 5,
   "Oefeningenbibliotheek": 29,
   "Kalender": 19,
   "Trainingsopbouw": 27,
@@ -29,7 +34,7 @@ const BETA_COLUMNS_ = {
  */
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('Spartaan V0.15.0 Opleidingsbeta')
+    .setTitle('Spartaan V0.16.0 Opleidingsbeta')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -79,7 +84,12 @@ function testBetaConnection() {
     leerdoelen: data.education.goals.length,
     vrijgegeven: data.education.concepts.length,
     kenniskaarten: data.education.cards.length,
-    reviewkaarten: data.education.reviewCards.length
+    reviewkaarten: data.education.reviewCards.length,
+    bronnen: data.education.research.sources.length,
+    bronkoppelingen: data.education.research.links.length,
+    regelrecords: data.education.research.rules.length,
+    onderzoekshiaten: data.education.research.gaps.length,
+    didactischePrincipes: data.education.research.didactics.length
   }, null, 2));
 }
 
@@ -88,8 +98,8 @@ function testBetaConnection() {
  */
 function testBetaHtml() {
   const html = HtmlService.createHtmlOutputFromFile('Index').getContent();
-  if (!html.includes('V0.15.0 Live Opleiding')) {
-    throw Error('Index.html bevat niet de verwachte versie V0.15.0.');
+  if (!html.includes('V0.16.0 Live Opleiding')) {
+    throw Error('Index.html bevat niet de verwachte versie V0.16.0.');
   }
   console.log('Index.html OK; ' + html.length + ' tekens.');
 }
@@ -119,6 +129,18 @@ function buildBetaData_(tables,stamp){
  }
  const cards=cardRows.filter(r=>r[9]==='Vrijgegeven');
  const reviewCards=cardRows.filter(r=>['Concept – trainerreview','Bronreview vereist'].includes(r[9]));
+ // Research registers are editorial records, never automatic prescriptions.
+ const research={
+   sources:rows('OPL_Bronnen'),
+   links:rows('OPL_Bronkoppelingen'),
+   rules:rows('OPL_Reglementen'),
+   gaps:rows('OPL_Onderzoekshiaten'),
+   didactics:rows('OPL_Didactiek')
+ };
+ const sourceIds=new Set(research.sources.map(r=>r[0]));
+ if(sourceIds.size!==research.sources.length)throw Error('Dubbel bron-ID');
+ if(research.links.some(r=>!goalIds.has(r[0])||!sourceIds.has(r[1])))throw Error('Onbekende bron- of leerdoelverwijzing');
+ if(research.rules.some(r=>!sourceIds.has(r[7]))||research.didactics.some(r=>!sourceIds.has(r[4]))||research.gaps.some(r=>r[3]&&!goalIds.has(r[3])))throw Error('Onbekende onderzoeksverwijzing');
  const approved=new Set(concepts.map(r=>r[0]));
  const exercises=rows('Oefeningenbibliotheek').map(x=>({id:x[0],name:x[1],domain:x[2],goal:x[4],instructions:x[5],coaching:x[6],variants:[x[7]||"",x[8]||"",x[9]||""],safety:x[10]||"",raceWhy:x[12]||"",successCriteria:x[13]||"",intensity:intensity(x,14),workout:x[28]?{text:x[28]}:null}));
  const exMap=new Map(exercises.map(x=>[x.id,x]));
@@ -128,7 +150,7 @@ function buildBetaData_(tables,stamp){
  const profiles=rows('Profielen').map(x=>({code:x[0],category:x[1],year:Number(x[2]),level:Number(x[3]),description:x[4]||""}));
  const weeks=rows('Weekplanning').map(x=>({number:Number(x[0]),monday:iso(x[1]),sunday:iso(x[2]),phase:x[3],tuesday:x[4],thursday:x[5],weekend:x[6],load:x[7],status:x[9]}));
  const exerciseLinks=relations.filter(r=>!String(r[0]).startsWith('CON-')||approved.has(r[0])).map(r=>approved.has(r[0])?[r[0],r[1],r[2],'Vrijgegeven']:r.slice(0,4));
- return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts,cards,reviewCards},planning:{events,profiles,weeks,exercises}};
+ return {schemaVersion:1,kind:'spartaan-education-beta',source:'Spartaan · live Google Sheets bèta',exportedAt:stamp,publication:'approved-only',education:{domains:rows('OPL_Domeinen'),groups:rows('OPL_Groepen'),goals:rows('OPL_Leerdoelen'),contexts:rows('OPL_Contexten'),contextLinks:rows('OPL_Leerdoel_Context'),levels:rows('OPL_Leerlijnen'),exerciseLinks,trainingLinks:rows('OPL_Training_Leerdoel'),concepts,cards,reviewCards,research},planning:{events,profiles,weeks,exercises}};
 }
 
 /** Validate explicitly reviewed primary and secondary relationships. */
