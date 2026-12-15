@@ -3,7 +3,45 @@
  * Deploy as web app: execute as Me, access Only myself. No write methods.
  */
 const BETA_COLUMNS_={"OPL_Domeinen":3,"OPL_Groepen":4,"OPL_Leerdoelen":8,"OPL_Contexten":4,"OPL_Leerdoel_Context":2,"OPL_Leerlijnen":4,"OPL_Oefening_Leerdoel":4,"OPL_Training_Leerdoel":6,"OPL_Oefenconcepten":20,"Oefeningenbibliotheek":29,"Kalender":19,"Trainingsopbouw":27,"Profielen":11,"Weekplanning":12};
-function doGet(){return HtmlService.createHtmlOutput(betaStartupHtml_(APP_HTML_)).setTitle('Spartaan V0.14.1 Opleidingsbèta').addMetaTag('viewport','width=device-width, initial-scale=1');}
+function doGet(){return HtmlService.createHtmlOutput(betaTransportHtml_(betaStartupHtml_(APP_HTML_))).setTitle('Spartaan V0.14.2 Opleidingsbeta').addMetaTag('viewport','width=device-width, initial-scale=1');}
+
+function encodeBetaSource_(source){
+  // UTF-8 bytes encoded as ASCII; the host never receives the raw app as inline JS.
+  const bytes=encodeURIComponent(source).replace(/%([0-9A-F]{2})/g,(_,hex)=>String.fromCharCode(parseInt(hex,16)));
+  const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let out='';
+  for(let i=0;i<bytes.length;i+=3){const a=bytes.charCodeAt(i),b=i+1<bytes.length?bytes.charCodeAt(i+1):0,c=i+2<bytes.length?bytes.charCodeAt(i+2):0,n=(a<<16)|(b<<8)|c;out+=alphabet[(n>>>18)&63]+alphabet[(n>>>12)&63]+(i+1<bytes.length?alphabet[(n>>>6)&63]:'=')+(i+2<bytes.length?alphabet[n&63]:'=')}
+  return out;
+}
+
+function betaTransportHtml_(html){
+  const scripts=[];
+  html=html.replace(/<script>([\s\S]*?)<\/script>/g,(_,code)=>{scripts.push(code);return ''});
+  if(scripts.length!==2)throw Error('Unexpected beta script count: '+scripts.length);
+  const payload=encodeBetaSource_(scripts[1]);
+  // Use only an ASCII string and a tiny loader in the HTML returned by HtmlService.
+  const loader=`<script>
+(function(){
+  var stage='decode';
+  function report(msg){var t='Opstartfout ('+stage+'): '+String(msg);var s=document.getElementById('syncStatus');if(s)s.textContent=t;var m=document.getElementById('main');if(m&&!m.firstElementChild){var p=document.createElement('p');p.style.cssText='padding:16px;white-space:pre-wrap;overflow-wrap:anywhere';p.textContent=t;m.appendChild(p);}}
+  window.__spartaanStage=stage;
+  window.addEventListener('error',function(e){if(!window.__spartaanBooted){stage=window.__spartaanStage||stage;report((e.message||'JavaScript error')+' [line '+(e.lineno||'?')+', column '+(e.colno||'?')+']');}});
+  window.addEventListener('unhandledrejection',function(e){if(!window.__spartaanBooted){stage=window.__spartaanStage||stage;report(e.reason&&e.reason.message||String(e.reason));}});
+  try {
+    var binary=atob('${payload}');
+    var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    var code=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    stage='execute';window.__spartaanStage=stage;
+    var element=document.createElement('script');
+    element.textContent=code;
+    document.body.appendChild(element);
+    if(!window.__spartaanBooted){var s=document.getElementById('syncStatus');if(s&&s.textContent==='Verbinding maken...')report('Application did not complete startup');}
+  } catch(e){report(e.message||String(e));}
+})();
+</script>`;
+  return html.replace(/V0\.14\.1 Live Opleiding BÈTA/g,'V0.14.2 Live Opleiding BÈTA').replace('</body>',loader+'</body>');
+}
 
 function betaStartupHtml_(html) {
   const diagnostic = `<script>
