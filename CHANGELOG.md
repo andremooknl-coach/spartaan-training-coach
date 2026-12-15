@@ -1,5 +1,11 @@
 # Spartaan Training Coach
 
+## V0.13 Opleiding — afzonderlijke bèta
+- Wieleropleiding, Mijn ontwikkeling, leerdoelen bij trainingen en oefeningen, dekking en trainerselectie.
+- Lokale zelfevaluatie per leerdoel-ID en JSON-backup; onbekende waarden tellen niet mee.
+- Privé CSV-snapshot, geen productie-API of serviceworker; geen privédata in repository.
+- Koppelingen en oefenconcepten zijn voorstellen; live Apps Script en browseracceptatie nog niet afgerond.
+
 ## V0.12.1 — app-updates
 - Bestaande wachtende serviceworker direct activeren bij een nieuwe start, zolang de gebruiker nog niet actief is. Een later gevonden update kan met dezelfde vernieuwingsknop worden geactiveerd; geen automatische onderbreking tijdens gebruik door deze tab.
 - Zichtbare versie, updatebevestiging na herladen, automatische bestaande gegevenssynchronisatie na start. Nieuwe cacheversie met verse shell-resources. Persoonlijke opslag en manifest ongewijzigd.
